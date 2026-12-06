@@ -13,8 +13,8 @@ convert with ``math.radians()`` / ``math.degrees()``.
 import math  # noqa: F401  (you will need this)
 
 from flight_controller.config import (
-    GIMBAL_MAX_DEG,
-    GIMBAL_MIN_DEG,
+    CAMERA_TILT_MAX_DEG,
+    CAMERA_TILT_MIN_DEG,
     GRAVITY,
     MAX_TILT_DEG,
     MAX_YAW_RATE_DEG_S,
@@ -101,22 +101,22 @@ def stick_to_yaw_rate(stick: float, max_rate_dps: float = MAX_YAW_RATE_DEG_S) ->
     raise NotImplementedError("TODO: stick_to_yaw_rate")
 
 
-def stick_to_gimbal_deg(
-    stick: float,
-    min_deg: float = GIMBAL_MIN_DEG,
-    max_deg: float = GIMBAL_MAX_DEG,
+def dial_to_camera_tilt_deg(
+    dial: float,
+    min_deg: float = CAMERA_TILT_MIN_DEG,
+    max_deg: float = CAMERA_TILT_MAX_DEG,
 ) -> float:
-    """Convert the normalized gimbal stick (-1 ... +1) to a camera angle.
+    """Convert the normalized S1 dial (-1 ... +1) to a camera tilt angle.
 
     Use the two-point linear map (Section 2):
         -1.0 -> min_deg (-90, straight down)
         +1.0 -> max_deg (  0, horizon)
 
     Example:
-        >>> stick_to_gimbal_deg(0.0)
+        >>> dial_to_camera_tilt_deg(0.0)
         -45.0
     """
-    raise NotImplementedError("TODO: stick_to_gimbal_deg")
+    raise NotImplementedError("TODO: dial_to_camera_tilt_deg")
 
 
 def horizontal_acceleration(tilt_deg: float, g: float = GRAVITY) -> float:

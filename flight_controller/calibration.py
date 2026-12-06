@@ -61,9 +61,11 @@ def apply_trim(value_us: int, trim_us: int) -> int:
 def map_endpoints(value_us: int, raw_min_us: int, raw_max_us: int) -> int:
     """Stretch a channel whose physical travel does not reach 1000 / 2000.
 
-    Some sticks only travel from e.g. 1020 to 1985. Map that measured range
-    onto the full 1000 ... 2000 range using the two-point linear map
-    (Equation Sheet, Section 2). Round to the nearest integer and clamp.
+    ExpressLRS on the T8L sends about 988 to 2012, and a worn or
+    miscalibrated stick may only travel from e.g. 1020 to 1985. Map the
+    measured range onto the full 1000 ... 2000 range using the two-point
+    linear map (Equation Sheet, Section 2). Round to the nearest integer
+    and clamp.
 
     Example:
         >>> map_endpoints(1985, 1020, 1985)

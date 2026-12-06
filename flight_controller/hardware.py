@@ -1,26 +1,33 @@
 """
 Part 5 - Hardware interface.
 
-These two functions connect the controller to the real drone. Their
-contents depend on the receiver protocol and motor drivers on your
-airframe (for example iBUS, SBUS or PPM for the receiver, and PWM or
-DShot for the motor speed controllers). Confirm which hardware is on
-the airframe before starting this part.
+These two functions connect the controller to the real drone.
+
+Radio link: the RadioMaster T8L transmits over ExpressLRS (ELRS) 2.4 GHz to
+an ELRS receiver on the drone. ELRS receivers send the channels to the
+flight computer over a serial (UART) connection using the CRSF protocol
+(typically 420000 baud). Each CRSF channel arrives as an 11-bit number
+that must be converted to microseconds (about 988-2012 us).
+
+Motors: the speed controllers (ESCs) accept PWM or DShot, depending on the
+ESCs on the airframe. Confirm which hardware is on the airframe before
+starting this part.
 
 Keep all hardware-specific code in this file. Every other module must
 work on a laptop with no drone attached, so it can be tested with pytest.
 """
 
 
-def read_receiver_frame() -> list[int]:
-    """Read one complete frame from the radio receiver.
+def read_receiver_frame() -> list[int] | None:
+    """Read the latest frame from the ExpressLRS receiver.
 
     Returns:
-        A list of 10 integers (channel 1 at index 0), each in microseconds.
+        A list of 10 integers (channel 1 at index 0), each in microseconds,
+        in the channel order defined in ``config.Channel``.
         If no new frame has arrived since the last call, return the most
-        recent frame. If no frame has EVER been received, return a frame
-        with CH10 (LINK_STATUS) set to 2000 so the controller enters
-        failsafe.
+        recent frame. If no valid frame has arrived for
+        ``FAILSAFE_TIMEOUT_S`` (or none has ever arrived), return ``None``
+        so the controller enters failsafe.
     """
     raise NotImplementedError("TODO: read_receiver_frame (hardware specific)")
 

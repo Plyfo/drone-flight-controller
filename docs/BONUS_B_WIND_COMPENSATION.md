@@ -1,6 +1,6 @@
 # Bonus B: Wind Compensation from a Forecast
 
-**Goal:** given a wind forecast, calculate how far the drone must lean into the wind to hold its position, and apply that lean automatically when the pilot presses the WIND COMP button (CH8).
+**Goal:** given a wind forecast, calculate how far the drone must lean into the wind to hold its position, and apply that lean automatically when the pilot presses the **SA** button on the T8L (CH10).
 
 **Code:** `flight_controller/wind.py`
 **Tests:** `pytest tests/test_bonus_b_wind.py`
@@ -108,6 +108,6 @@ This is why `wind_trim_offsets` needs the current `heading_deg` from the compass
    - then add the roll offset to CH1 and the pitch offset to CH2,
    - clamp both to 1000–2000,
    - then continue with the normal stick processing.
-4. The pilot toggles the feature on and off with CH8.
+4. The pilot toggles the feature on and off by pressing SA (CH10).
 
 > **Why after the deadband?** If the offset is added first, a 5 µs correction falls inside the 20 µs dead zone and is erased. Adding it afterwards keeps even small corrections.

@@ -27,7 +27,7 @@
 
 ### Step 1: Measure the stick centers
 
-1. Power on the transmitter and receiver. Do not touch the sticks.
+1. Power on the T8L and the drone's ELRS receiver. Do not touch the sticks.
 2. Record 100 frames (2 seconds at 50 Hz).
 3. Call `measure_center()` on the samples of each centered channel.
 4. Call `compute_trim()` to get the trim for each channel.
@@ -37,14 +37,15 @@
 | CH1 | Roll | | |
 | CH2 | Pitch | | |
 | CH4 | Yaw | | |
-| CH5 | Gimbal tilt | | |
 
-CH3 (throttle) has no spring center, so it is not trimmed.
+CH3 (throttle) and CH6 (S1 dial) have no spring center, so they are not trimmed.
+
+> The T8L web configurator also has its own stick calibration. Run that first; the steps here correct anything left over.
 
 ### Step 2: Measure the endpoints
 
-1. Slowly move each stick through its full range, including the corners.
-2. Record the smallest and largest value seen on each channel.
+1. Slowly move each stick through its full range, including the corners, and turn S1 fully both ways.
+2. Record the smallest and largest value seen on each channel. With ExpressLRS these are usually close to 988 and 2012.
 3. Pass them to `map_endpoints()` so every channel reaches exactly 1000 and 2000.
 
 | Channel | Raw minimum (µs) | Raw maximum (µs) |
@@ -53,19 +54,25 @@ CH3 (throttle) has no spring center, so it is not trimmed.
 | CH2 Pitch | | |
 | CH3 Throttle | | |
 | CH4 Yaw | | |
-| CH5 Gimbal | | |
+| CH6 S1 dial | | |
 
-### Step 3: Verify the buttons
+### Step 3: Verify the switches and buttons
 
-Press and release each button and confirm the values:
+Move each switch, press each button, and confirm the values (± a few µs):
 
-| Channel | Released | Pressed |
-|---|---|---|
-| CH6 Arm | 1000 | 2000 |
-| CH7 Mode | 1000 | 2000 |
-| CH8 Wind compensation | 1000 | 2000 |
-| CH9 Emergency stop | 1000 | 2000 |
-| CH10 Link status | 1000 (link OK) | 2000 (signal lost) |
+| Channel | T8L control | Position / state | Expected (µs) |
+|---|---|---|---|
+| CH5 | SE switch | OFF / ON | ≈ 988 / ≈ 2012 |
+| CH7 | SB switch | up / middle / down | ≈ 988 / 1500 / ≈ 2012 |
+| CH8 | SC switch | up / middle / down | ≈ 988 / 1500 / ≈ 2012 |
+| CH9 | SD button | released / held | ≈ 988 / ≈ 2012 |
+| CH10 | SA button | released / held | ≈ 988 / ≈ 2012 |
+
+If SA or SD stays at 2012 after being released, change its **Key Mode** in the T8L web configurator so it is momentary.
+
+### Step 4: Verify failsafe
+
+With propellers off, arm the drone, then switch the T8L off. Within `FAILSAFE_TIMEOUT_S` (0.25 s) `read_receiver_frame()` must return `None` and the motors must drop to the failsafe value.
 
 ---
 
@@ -75,14 +82,18 @@ After calibration, these are the values the controller should see:
 
 | Channel | At rest, disarmed | Steady hover | Full deflection |
 |---|---|---|---|
-| CH1 Roll | 1500 | 1500 | 1000 / 2000 → ±30° |
-| CH2 Pitch | 1500 | 1500 | 1000 / 2000 → ±30° |
+| CH1 Roll | 1500 | 1500 | 1000 / 2000 → ±30° (Normal rates) |
+| CH2 Pitch | 1500 | 1500 | 1000 / 2000 → ±30° (Normal rates) |
 | CH3 Throttle (linear, core project) | 1000 | ≈ 1420 | 2000 → 100% |
 | CH3 Throttle (hover-centered, Bonus A) | 1000 | **1500** | 2000 → 100% |
-| CH4 Yaw | 1500 | 1500 | 1000 / 2000 → ±180°/s |
-| CH5 Gimbal | any | any | 1000 → −90°, 2000 → 0° |
-| CH6–CH9 Buttons | 1000 | 1000 | 2000 when pressed |
-| CH10 Link status | 1000 | 1000 | 2000 = failsafe |
+| CH4 Yaw | 1500 | 1500 | 1000 / 2000 → ±180°/s (Normal rates) |
+| CH5 SE arm | 1000 (OFF) | 2000 (ON) | n/a |
+| CH6 S1 camera tilt | any | any | 1000 → −90°, 2000 → 0° |
+| CH7 SB flight mode | any | any | 1000 / 1500 / 2000 → Stabilize / Alt Hold / Pos Hold |
+| CH8 SC rate profile | any | any | 1000 / 1500 / 2000 → Smooth / Normal / Sport |
+| CH9 SD, CH10 SA buttons | 1000 | 1000 | 2000 while held |
+
+Values in this table are after `map_endpoints()`, so ExpressLRS's 988 and 2012 appear as 1000 and 2000.
 
 **Where does 1420 come from?** Hover throttle = $\dfrac{m g}{T_{max}} = \dfrac{1.2 \times 9.81}{28.0} = 0.420$, and $1000 + 0.420 \times 1000 = 1420$ µs.
 
@@ -100,6 +111,8 @@ After calibration, these are the values the controller should see:
 
 Start with these values, then adjust in small steps (0.05 for expo, 5 µs for deadband). Change one setting at a time.
 
+The SC switch (CH8) picks the rate profile in flight. **Smooth** (15°, 90°/s) is the best place to start, then move to **Normal** and **Sport** as the pilot gets comfortable. The limits live in `RATE_PROFILE_LIMITS` in `config.py`.
+
 ---
 
 ## A.5 Putting It Together
@@ -107,7 +120,7 @@ Start with these values, then adjust in small steps (0.05 for expo, 5 µs for de
 Replace the simple stick processing in `FlightController.compute_setpoints` with this pipeline:
 
 ```
-Roll / Pitch / Yaw / Gimbal:
+Roll / Pitch / Yaw / S1 dial:
   raw µs → map_endpoints → apply_trim → rescale_deadband → apply_expo → physics (degrees)
 
 Throttle:

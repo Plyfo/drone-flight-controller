@@ -51,7 +51,7 @@ The slope $\dfrac{y_2 - y_1}{x_2 - x_1}$ is the "rate of change," just like $\df
 | Stick → normalized | (1000, −1) | (2000, +1) | $s = \dfrac{x - 1500}{500}$ |
 | Throttle → normalized | (1000, 0) | (2000, 1) | $t = \dfrac{x - 1000}{1000}$ |
 | Normalized → tilt | (−1, −30°) | (+1, +30°) | $\theta = 30° \cdot s$ |
-| Normalized → gimbal | (−1, −90°) | (+1, 0°) | $\phi = -45° + 45° \cdot s$ |
+| Normalized S1 dial → camera tilt | (−1, −90°) | (+1, 0°) | $\phi = -45° + 45° \cdot s$ |
 | Motor command → PWM | (0, 1000) | (1, 2000) | $PWM = 1000 + 1000\,c$ |
 
 **Clamping:** after mapping, limit the result to its allowed range:
@@ -278,10 +278,14 @@ T\sin\theta = F_D, \qquad T\cos\theta = m\,g \quad\Longrightarrow\quad \tan\thet
 
 ## 10. Channel Value Quick Reference
 
-| Value (µs) | Stick meaning | Throttle meaning | Button meaning |
-|---|---|---|---|
-| 1000 | Full left / full down (−1.0) | Off (0.0) | Released |
-| 1500 | Centered (0.0) | Half (0.5) | Threshold |
-| 2000 | Full right / full up (+1.0) | Full (1.0) | Pressed |
+RadioMaster T8L over ExpressLRS. ExpressLRS sends about 988–2012 µs; values past 1000 or 2000 are clamped.
+
+| Value (µs) | Stick meaning | Throttle meaning | SE switch, SA/SD buttons | SB/SC 3-position switches |
+|---|---|---|---|---|
+| ≈ 988 | Full left / full down (−1.0) | Off (0.0) | OFF / released | Position 0 (up) |
+| 1500 | Centered (0.0) | Half (0.5) | Threshold | Position 1 (middle) |
+| ≈ 2012 | Full right / full up (+1.0) | Full (1.0) | ON / pressed | Position 2 (down) |
+
+3-position switch thresholds: below 1300 → position 0, above 1700 → position 2, otherwise position 1.
 
 All channel values are **integers**. Convert to `float` only for physics math, and convert back to `int` (with `round()`) before sending anything to the motors.

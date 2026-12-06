@@ -19,6 +19,7 @@ class TestValidateFrame:
 
     def test_limits_are_inclusive(self):
         assert validate_frame([1000] * 5 + [2000] * 5) is True
+        assert validate_frame([988] * 5 + [2012] * 5) is True
 
     @pytest.mark.parametrize(
         "frame",
@@ -26,8 +27,8 @@ class TestValidateFrame:
             [1500] * 9,
             [1500] * 11,
             [],
-            [1500] * 9 + [999],
-            [1500] * 9 + [2001],
+            [1500] * 9 + [987],
+            [1500] * 9 + [2013],
             [1500] * 9 + [1500.0],
             [1500] * 9 + ["1500"],
             [1500] * 9 + [None],
@@ -90,8 +91,8 @@ class TestNormalize:
         assert normalize_stick(value) == pytest.approx(expected)
 
     def test_stick_clamps(self):
-        assert normalize_stick(2100) == pytest.approx(1.0)
-        assert normalize_stick(900) == pytest.approx(-1.0)
+        assert normalize_stick(2012) == pytest.approx(1.0)
+        assert normalize_stick(988) == pytest.approx(-1.0)
 
     @pytest.mark.parametrize(
         "value, expected", [(1000, 0.0), (1250, 0.25), (1500, 0.5), (2000, 1.0)]
@@ -100,5 +101,5 @@ class TestNormalize:
         assert normalize_throttle(value) == pytest.approx(expected)
 
     def test_throttle_clamps(self):
-        assert normalize_throttle(950) == pytest.approx(0.0)
-        assert normalize_throttle(2050) == pytest.approx(1.0)
+        assert normalize_throttle(988) == pytest.approx(0.0)
+        assert normalize_throttle(2012) == pytest.approx(1.0)

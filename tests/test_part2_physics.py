@@ -9,7 +9,7 @@ from flight_controller.physics import (
     hover_throttle,
     mph_to_mps,
     net_vertical_acceleration,
-    stick_to_gimbal_deg,
+    dial_to_camera_tilt_deg,
     stick_to_tilt_deg,
     stick_to_yaw_rate,
     thrust_for_level_flight,
@@ -54,8 +54,8 @@ def test_stick_to_yaw_rate():
 @pytest.mark.parametrize(
     "stick, expected", [(-1.0, -90.0), (0.0, -45.0), (1.0, 0.0), (0.5, -22.5)]
 )
-def test_stick_to_gimbal(stick, expected):
-    assert stick_to_gimbal_deg(stick) == pytest.approx(expected)
+def test_dial_to_camera_tilt(stick, expected):
+    assert dial_to_camera_tilt_deg(stick) == pytest.approx(expected)
 
 
 def test_horizontal_acceleration():
