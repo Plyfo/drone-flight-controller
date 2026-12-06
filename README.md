@@ -1,4 +1,4 @@
-# Quadcopter Flight Controller: RadioMaster T8L (ExpressLRS)
+# Flight Controller: RadioMaster T8L
 
 Flight-controller software that lets a pilot fly a quadcopter with a **RadioMaster T8L** 2.4 GHz ExpressLRS radio. The code reads the radio's 10 channels, applies flight physics and safety rules, and outputs four motor commands 50 times per second.
 
