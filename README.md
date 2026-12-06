@@ -2,6 +2,8 @@
 
 Flight-controller software that lets a pilot fly a quadcopter with a **RadioMaster T8L** 2.4 GHz ExpressLRS radio. The code reads the radio's 10 channels, applies flight physics and safety rules, and outputs four motor commands 50 times per second.
 
+**Start here:** [How a Drone Flight Controller Works (slides, PDF)](docs/slides/How-a-Drone-Flight-Controller-Works.pdf): an 11-slide overview of the system, the physics and the build.
+
 ---
 
 ## Contents
@@ -109,7 +111,9 @@ drone-flight-controller/
 ├── docs/
 │   ├── PHYSICS_EQUATION_SHEET.md     ← every equation you need
 │   ├── BONUS_A_STABILITY_CALIBRATION.md
-│   └── BONUS_B_WIND_COMPENSATION.md
+│   ├── BONUS_B_WIND_COMPENSATION.md
+│   └── slides/
+│       └── How-a-Drone-Flight-Controller-Works.pdf   ← overview slides
 ├── flight_controller/
 │   ├── config.py                     ← T8L channel map and constants (ready to use)
 │   ├── channels.py                   ← Part 1
