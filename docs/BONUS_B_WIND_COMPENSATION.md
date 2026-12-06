@@ -66,18 +66,16 @@ Divide the two equations to remove $T$:
 
 ## B.4 Worked Example: Denver, Facing North
 
-Fill in each blank, then check your work with the tests.
-
-| Quantity | Your calculation | Check value |
+| Quantity | Calculation | Result |
 |---|---|---|
-| Wind speed $v$ | 4 mph × 0.44704 = ______ m/s | ≈ 1.79 m/s |
-| Direction (from) | "N" = ______ ° | 0° |
-| Air density $\rho$ | $1.225\,e^{-1609/8500}$ = ______ kg/m³ | ≈ 1.014 kg/m³ |
-| Drag $F_D$ | ½ × ρ × 0.04 × v² = ______ N | ≈ 0.065 N |
-| Weight $m g$ | 1.2 × 9.81 = ______ N | 11.77 N |
-| Lean angle $\theta$ | atan(F_D / mg) = ______ ° | ≈ 0.32° |
-| Pitch offset | θ / 30° × 500 = ______ µs | ≈ +5 µs |
-| Roll offset | ______ µs | 0 µs |
+| Wind speed $v$ | 4 mph × 0.44704 | 1.79 m/s |
+| Direction (from) | "N" | 0° |
+| Air density $\rho$ | $1.225\,e^{-1609/8500}$ | 1.014 kg/m³ |
+| Drag $F_D$ | ½ × ρ × 0.04 × v² | 0.065 N |
+| Weight $m g$ | 1.2 × 9.81 | 11.77 N |
+| Lean angle $\theta$ | atan(F_D / mg) | 0.32° |
+| Pitch offset | θ / 30° × 500 | +5 µs |
+| Roll offset | facing north, no sideways component | 0 µs |
 
 **Result:** add **+5 µs** to CH2 (pitch forward, into the wind) and **0 µs** to CH1.
 
@@ -106,19 +104,10 @@ This is why `wind_trim_offsets` needs the current `heading_deg` from the compass
 2. Update `fc.heading_deg` from the compass every loop.
 3. In `compute_setpoints`, when `self.wind_compensation` is `True`:
    - call `wind_trim_offsets(self.wind_report, self.heading_deg)`,
-   - add the roll offset to the CH1 value and the pitch offset to the CH2 value,
+   - apply the deadband to CH1 and CH2 first,
+   - then add the roll offset to CH1 and the pitch offset to CH2,
    - clamp both to 1000–2000,
    - then continue with the normal stick processing.
 4. The pilot toggles the feature on and off with CH8.
 
-> **Watch out:** with the offsets added before the deadband, a 5 µs correction falls inside the 20 µs dead zone and disappears. Decide whether to add the offset before or after the deadband, and explain your choice in `SUBMISSION.md`.
-
----
-
-## B.7 Analysis Questions
-
-1. Show that doubling the wind speed makes the required lean about four times larger (for small angles). Which equation causes this?
-2. Calculate the pitch offset for the same 4 mph wind at sea level. Why is it larger than in Denver?
-3. A forecast says "wind from the SW at 12 mph" and the drone faces north. Predict the signs of the roll and pitch offsets before running the code.
-4. Real wind gusts. Why can a forecast only give a *starting* correction? What sensor would you need to correct for gusts?
-5. The method calculates roll and pitch separately with `atan`. When is this approximation accurate, and when does it break down?
+> **Why after the deadband?** If the offset is added first, a 5 µs correction falls inside the 20 µs dead zone and is erased. Adding it afterwards keeps even small corrections.

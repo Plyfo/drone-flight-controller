@@ -32,7 +32,7 @@ from flight_controller.config import (  # noqa: F401
 
 @dataclass
 class WindReport:
-    """A wind forecast (provided complete).
+    """A wind forecast.
 
     ``from_direction`` is where the wind is coming FROM, as a compass
     point ("N", "NE", "ENE", ...) or a number of degrees.

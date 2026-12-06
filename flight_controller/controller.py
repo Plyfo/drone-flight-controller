@@ -69,7 +69,7 @@ class FlightMode(Enum):
 
 @dataclass
 class Setpoints:
-    """What the pilot is asking the drone to do (provided complete)."""
+    """What the pilot is asking the drone to do."""
 
     roll_deg: float = 0.0        # Desired lean right (+) / left (-)
     pitch_deg: float = 0.0       # Desired lean forward (+) / back (-)
@@ -112,7 +112,7 @@ def is_rising_edge(previous_us: int, current_us: int) -> bool:
 class FlightController:
     """Converts receiver frames into motor commands.
 
-    The constructor is provided complete. Implement the methods below it.
+    The constructor sets up the controller state; the methods below do the work.
     """
 
     def __init__(self) -> None:
@@ -174,7 +174,8 @@ class FlightController:
 
         Bonus B: if ``self.wind_compensation`` is ``True`` and
         ``self.wind_report`` is set, add the wind trim offsets to the ROLL
-        and PITCH channel values before applying the deadband.
+        and PITCH channel values after applying the deadband (then clamp
+        to 1000-2000 before normalizing).
         """
         raise NotImplementedError("TODO: FlightController.compute_setpoints")
 

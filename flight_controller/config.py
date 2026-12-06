@@ -1,9 +1,9 @@
 """
 Configuration constants for the flight controller.
 
-This file is PROVIDED COMPLETE. Do not change the values unless your
-instructor tells you to. Every other module imports its numbers from here
-so that there are no "magic numbers" scattered through the code.
+Every other module imports its numbers from here so that there are no
+"magic numbers" scattered through the code. Change a value here and the
+whole controller picks it up.
 
 All channel values are integers measured in microseconds (us), the
 standard pulse-width unit used by hobby radio-control (RC) receivers.

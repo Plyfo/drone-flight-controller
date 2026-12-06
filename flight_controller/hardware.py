@@ -4,8 +4,8 @@ Part 5 - Hardware interface.
 These two functions connect the controller to the real drone. Their
 contents depend on the receiver protocol and motor drivers on your
 airframe (for example iBUS, SBUS or PPM for the receiver, and PWM or
-DShot for the motor speed controllers). Ask your instructor which
-hardware you are using before starting this part.
+DShot for the motor speed controllers). Confirm which hardware is on
+the airframe before starting this part.
 
 Keep all hardware-specific code in this file. Every other module must
 work on a laptop with no drone attached, so it can be tested with pytest.

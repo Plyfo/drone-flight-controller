@@ -116,15 +116,3 @@ Throttle:
 ```
 
 The order matters. Trim must come before the deadband, otherwise an off-center stick sits partly outside the dead zone and the drone drifts.
-
----
-
-## A.6 Analysis Questions
-
-Answer these in `SUBMISSION.md`:
-
-1. With expo = 0.3, what lean angle does half stick produce? Compare it to expo = 0.
-2. At a 30° lean, by what percentage must throttle increase to hold altitude? Show the equation.
-3. In Denver the air is about 17% thinner, so each motor produces about 17% less thrust. Recalculate the hover throttle. Where does the throttle stick sit at hover with and without hover-centering?
-4. Why is the rescaled deadband better than the simple one? Sketch both curves for inputs 1450–1600.
-5. What would happen if the drone was trimmed while sitting on a sloped surface?

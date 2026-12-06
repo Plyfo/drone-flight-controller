@@ -1,35 +1,19 @@
 # Quadcopter Flight Controller: 10-Channel Radio Integration
 
-Write the software that lets a pilot fly a quadcopter with a 10-channel radio transmitter. Your code reads the channels, applies flight physics and safety rules, and outputs four motor commands 50 times per second.
+Flight-controller software that lets a pilot fly a quadcopter with a 10-channel radio transmitter. The code reads the channels, applies flight physics and safety rules, and outputs four motor commands 50 times per second.
 
 ---
 
 ## Contents
 
-1. [Learning Objectives](#learning-objectives)
-2. [System Overview](#system-overview)
-3. [Channel Map](#channel-map)
-4. [Repository Layout](#repository-layout)
-5. [Getting Started](#getting-started)
-6. [Assignment Tasks](#assignment-tasks)
-7. [Bonus Sections](#bonus-sections)
-8. [Testing Your Work](#testing-your-work)
-9. [Safety Rules](#safety-rules)
-10. [Deliverables](#deliverables)
-11. [Grading Rubric](#grading-rubric)
-
----
-
-## Learning Objectives
-
-By the end of this project you will be able to:
-
-- Read and validate integer data from a hardware device.
-- Convert between measurement scales using linear mapping.
-- Apply Newton's laws, vectors and kinematics to a real machine.
-- Explain how a quadcopter rolls, pitches and yaws using torque.
-- Write safety logic (arming, emergency stop, failsafe) as a state machine.
-- Test code with automated unit tests before running it on hardware.
+1. [System Overview](#system-overview)
+2. [Channel Map](#channel-map)
+3. [Repository Layout](#repository-layout)
+4. [Getting Started](#getting-started)
+5. [Build Guide](#build-guide)
+6. [Bonus Sections](#bonus-sections)
+7. [Testing](#testing)
+8. [Safety Rules](#safety-rules)
 
 ---
 
@@ -54,7 +38,7 @@ Every 0.02 s (50 Hz):
 
 All values are **integers in microseconds (µs)**.
 
-The sticks use the **AETR** channel order with **Mode 2** sticks (throttle on the left stick). This is the same layout as the VelociDrone controller setup used in practice sessions, so stick movements in the simulator and on the real drone match.
+The sticks use the **AETR** channel order with **Mode 2** sticks (throttle on the left stick). This matches the VelociDrone controller setup, so the sticks behave the same in the simulator and on the real drone.
 
 ### Joystick channels (CH1–CH5)
 
@@ -92,7 +76,6 @@ CH10 is set by the receiver, not by the pilot.
 ```
 drone-flight-controller/
 ├── README.md                         ← you are here
-├── SUBMISSION.md                     ← fill in and submit with your code
 ├── requirements.txt
 ├── run_simulation.py                 ← bench test with scripted inputs
 ├── docs/
@@ -100,7 +83,7 @@ drone-flight-controller/
 │   ├── BONUS_A_STABILITY_CALIBRATION.md
 │   └── BONUS_B_WIND_COMPENSATION.md
 ├── flight_controller/
-│   ├── config.py                     ← constants (PROVIDED, complete)
+│   ├── config.py                     ← constants (ready to use)
 │   ├── channels.py                   ← Part 1
 │   ├── physics.py                    ← Part 2
 │   ├── mixer.py                      ← Part 3
@@ -111,7 +94,7 @@ drone-flight-controller/
 └── tests/                            ← automated checks for every part
 ```
 
-Every function you must write currently ends in `raise NotImplementedError`. Replace that line with your code. **Do not change function names, parameters or return types.** The tests and the rest of the program depend on them.
+Every function still to be written ends in `raise NotImplementedError`. Replace that line with working code. **Do not change function names, parameters or return types.** The tests and the rest of the program depend on them.
 
 ---
 
@@ -135,13 +118,13 @@ python -m pip install -r requirements.txt
 python -m pytest
 ```
 
-Every test fails at the start. That is expected. Your job is to make them pass, one part at a time.
+Every test fails at the start. Each one passes once the matching function works, so the tests show exactly how far along the build is.
 
 ---
 
-## Assignment Tasks
+## Build Guide
 
-Complete the parts in order. Each part builds on the one before it.
+Build the parts in order. Each part builds on the one before it.
 
 ### Part 1: Reading the Channels (`channels.py`)
 
@@ -195,7 +178,7 @@ Complete the parts in order. Each part builds on the one before it.
 | `read_receiver_frame` | none | `list[int]` (10 values) |
 | `write_motor_outputs` | `outputs: list[int]` | `None` |
 
-Part 5 depends on the receiver and motor hardware on your airframe. Your instructor will provide the hardware details. Complete Parts 1–4 first; they run entirely on a laptop.
+Part 5 depends on the receiver and motor hardware on the airframe. Finish Parts 1–4 first; they run entirely on a laptop.
 
 ---
 
@@ -208,7 +191,7 @@ Part 5 depends on the receiver and motor hardware on your airframe. Your instruc
 
 ---
 
-## Testing Your Work
+## Testing
 
 Run every test:
 
@@ -228,7 +211,7 @@ Run the bench simulation (after Parts 1–4 are complete):
 python run_simulation.py
 ```
 
-Expected simulation output once your controller works (input column omitted):
+Expected simulation output once the controller works (input column omitted):
 
 ```
 step                           M1-M4                    armed  mode
@@ -249,31 +232,5 @@ EMERGENCY STOP held            [1000, 1000, 1000, 1000] False  ALTITUDE_HOLD
 1. **Propellers OFF** for all bench testing, calibration and code changes.
 2. Every test in `tests/` must pass before the drone is powered with propellers on.
 3. Test the **emergency stop (CH9)** and **failsafe (CH10)** with propellers off before every flight.
-4. First flights take place outdoors or in a netted area, with the instructor present.
+4. First flights take place outdoors or in a netted area, with an experienced pilot present.
 5. Never arm the drone while holding it or while anyone is within 5 m.
-
----
-
-## Deliverables
-
-1. Your completed `flight_controller/` package.
-2. All core tests passing (`tests/test_part1` through `tests/test_part4`).
-3. `SUBMISSION.md` completed, including the analysis questions for any bonus you attempt.
-4. Commit history showing steady progress (at least one commit per part).
-
----
-
-## Grading Rubric
-
-| Category | Points |
-|---|---|
-| Part 1: Channels (all tests pass) | 15 |
-| Part 2: Physics (all tests pass) | 20 |
-| Part 3: Mixer (all tests pass) | 15 |
-| Part 4: Controller (all tests pass) | 25 |
-| Part 5: Hardware interface (works on bench, props off) | 10 |
-| Code quality: readable names, comments where needed, no magic numbers | 10 |
-| `SUBMISSION.md`: reflection and core questions | 5 |
-| **Core total** | **100** |
-| Bonus A: Calibration (tests + analysis questions) | +10 |
-| Bonus B: Wind compensation (tests + analysis questions) | +10 |
