@@ -54,6 +54,8 @@ Every 0.02 s (50 Hz):
 
 All values are **integers in microseconds (µs)**.
 
+The sticks use the **AETR** channel order with **Mode 2** sticks (throttle on the left stick). This is the same layout as the VelociDrone controller setup used in practice sessions, so stick movements in the simulator and on the real drone match.
+
 ### Joystick channels (CH1–CH5)
 
 | Channel | Control | Input | 1000 µs | 1500 µs | 2000 µs |
